@@ -15,6 +15,7 @@ const openAppointments = computed(() => dueAppointments(vehicle.value.id))
 
 const mileage = ref<number | null>(isReturn.value ? null : vehicle.value.mileage)
 const purpose = ref(booking.value.purpose)
+const destination = ref('')
 const fuelLevel = ref('¾')
 const noteForLogistics = ref('')
 const referenceMileage = computed(() => isReturn.value ? trip.value!.pickupMileage : vehicle.value.mileage)
@@ -44,7 +45,7 @@ const submit = async () => {
   })) return
   saveError.value = await write(() => wasReturn
     ? supabase.rpc('fahrzeug_zurueckgeben', { p_buchung: booking.value!.id, p_km: km, p_tank: fuelLevel.value, p_hinweis: noteForLogistics.value || null })
-    : supabase.rpc('fahrzeug_uebernehmen', { p_buchung: booking.value!.id, p_km: km, p_zweck: purpose.value.trim() }))
+    : supabase.rpc('fahrzeug_uebernehmen', { p_buchung: booking.value!.id, p_km: km, p_zweck: purpose.value.trim(), p_ziel: destination.value.trim() }))
   if (saveError.value) return
   flashMessage.value = wasReturn
     ? { title: 'Zurückgegeben', text: `${formatKm(drivenKm ?? 0)} km wurden ins Fahrtenbuch übernommen.` }
@@ -97,10 +98,14 @@ const submit = async () => {
           </div>
         </fieldset>
         <fieldset v-else class="fs">
-          <legend><b>2</b>Zweck</legend>
+          <legend><b>2</b>Zweck und Ziel</legend>
           <div class="feld">
             <label for="purpose">Zweck der Fahrt</label>
             <input id="purpose" v-model="purpose" class="inp" required>
+          </div>
+          <div class="feld">
+            <label for="destination">Reiseziel</label>
+            <input id="destination" v-model="destination" class="inp" required placeholder="z. B. Kunde Müller GmbH, Münster">
           </div>
         </fieldset>
 

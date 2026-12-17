@@ -4,7 +4,7 @@ import type { Booking } from '../app/utils/fleet.ts'
 import {
   calendarDays, eachDay, pickRangeDay, shiftMonth,
   canPickUp, findOverlappingBooking, getAppointmentStatus, getDisplayStatus, getPlateError, isExpired, parseMileage,
-  toBooking, toLocalDateTime, toTimestamp, toUserMessage, toVehicle,
+  toBooking, toLocalDateTime, toTimestamp, toTrip, toUserMessage, toVehicle,
 } from '../app/utils/fleet.ts'
 
 const booking = (id: string, from: string, until: string, status: Booking['status'] = 'gebucht'): Booking =>
@@ -95,4 +95,13 @@ test('pickup only inside the booked period, afterwards the booking counts as exp
   assert.equal(isExpired(planned, '2026-10-14T16:00'), false)
   assert.equal(isExpired(planned, '2026-10-14T16:01'), true)
   assert.equal(isExpired({ ...planned, status: 'storniert' }, '2026-10-15T09:00'), false)
+})
+
+test('logbook rows map destination and correction marker', () => {
+  const row = { id: 't1', buchung_id: 'b1', fahrzeug_id: 'v1', user_id: 'u1', uebernahme_zeit: '2026-12-17T09:30:00+00:00', uebernahme_km: 84400, rueckgabe_zeit: null, rueckgabe_km: null, zweck: 'Kundentermin', tank: null, hinweis: null }
+  const fresh = toTrip({ ...row, ziel: 'Münster', geaendert_am: null })
+  assert.deepEqual([fresh.destination, fresh.changedAt], ['Münster', undefined])
+  const corrected = toTrip({ ...row, ziel: 'Münster', geaendert_am: '2026-12-18T10:00:00+00:00' })
+  assert.equal(corrected.changedAt, '2026-12-18T11:00')
+  assert.equal(toTrip(row).destination, '') // before the migration the column is missing
 })
