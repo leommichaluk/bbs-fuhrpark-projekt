@@ -19,6 +19,7 @@ const totalDistance = computed(() => props.trips.reduce((sum, trip) => sum + (di
           <th scope="col" class="n">km Rückgabe</th>
           <th scope="col" class="n">gefahren</th>
           <th scope="col">Zweck</th>
+          <th scope="col">Ziel</th>
         </tr>
       </thead>
       <tbody>
@@ -35,16 +36,20 @@ const totalDistance = computed(() => props.trips.reduce((sum, trip) => sum + (di
             <td class="n gef">{{ formatKm(distance(trip)!) }}</td>
           </template>
           <td>{{ trip.purpose }}</td>
+          <td>
+            {{ trip.destination || '–' }}
+            <span v-if="trip.changedAt" class="xs muted" style="display: block">geändert am {{ formatDate(trip.changedAt) }}</span>
+          </td>
         </tr>
         <tr v-if="!trips.length">
-          <td colspan="6" class="muted">Noch keine Fahrten.</td>
+          <td colspan="7" class="muted">Noch keine Fahrten.</td>
         </tr>
       </tbody>
       <tfoot v-if="totalLabel && trips.length">
         <tr>
           <td colspan="4">{{ totalLabel }}</td>
           <td class="n gef">{{ formatKm(totalDistance) }}</td>
-          <td />
+          <td colspan="2" />
         </tr>
       </tfoot>
     </table>

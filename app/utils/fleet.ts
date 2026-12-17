@@ -25,7 +25,7 @@ export interface Vehicle {
 }
 export interface Appointment { id: string, vehicleId: string, type: 'Hauptuntersuchung' | 'Inspektion' | 'UVV-Prüfung' | 'Wartung', dueDate: string, done: boolean }
 export interface Booking { id: string, vehicleId: string, userId: string, from: string, until: string, purpose: string, status: 'gebucht' | 'uebernommen' | 'zurueckgegeben' | 'storniert' }
-export interface Trip { id: string, bookingId: string, vehicleId: string, userId: string, pickupTime: string, pickupMileage: number, returnTime?: string, returnMileage?: number, purpose: string, fuelLevel?: string, note?: string }
+export interface Trip { id: string, bookingId: string, vehicleId: string, userId: string, pickupTime: string, pickupMileage: number, returnTime?: string, returnMileage?: number, purpose: string, destination: string, fuelLevel?: string, note?: string, changedAt?: string }
 export interface Maintenance { id: string, vehicleId: string, type: 'HU' | 'Inspektion' | 'Wartung' | 'Reparatur' | 'Werkstattaufenthalt', date: string, mileage: number, performedBy: string, description: string, cost?: number }
 export interface Profile { id: string, email: string, name: string, role: 'admin' | 'mitarbeiter', active: boolean, department: string }
 
@@ -68,7 +68,8 @@ export const toTrip = (r: Row): Trip => ({
   id: r.id, bookingId: r.buchung_id, vehicleId: r.fahrzeug_id, userId: r.user_id,
   pickupTime: toLocalDateTime(r.uebernahme_zeit), pickupMileage: r.uebernahme_km,
   returnTime: r.rueckgabe_zeit ? toLocalDateTime(r.rueckgabe_zeit) : undefined, returnMileage: r.rueckgabe_km ?? undefined,
-  purpose: r.zweck, fuelLevel: r.tank ?? undefined, note: r.hinweis ?? undefined,
+  purpose: r.zweck, destination: r.ziel ?? '', fuelLevel: r.tank ?? undefined, note: r.hinweis ?? undefined,
+  changedAt: r.geaendert_am ? toLocalDateTime(r.geaendert_am) : undefined,
 })
 export const toMaintenance = (r: Row): Maintenance => ({
   id: r.id, vehicleId: r.fahrzeug_id, type: r.art, date: r.datum, mileage: r.kilometerstand, performedBy: r.durchgefuehrt_von, description: r.beschreibung,
